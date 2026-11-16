@@ -144,6 +144,7 @@ The MCP tools (prefixed with pr__ when exposed through mcp-hub) are:
 | list_my_open_prs | List your open PRs and their pr_url for a configured repository or all configured repositories. |
 | sync_my_open_prs | Sync your open PRs for one or all configured repositories. PRs whose cached revision matches the listing cost no extra request. This existing tool retains its open-only behavior. |
 | check_bitbucket_connection | Check live Bitbucket credentials and the account allowlist; also reports where each setting group came from (env, hub, local, unset). |
+| config_status | Report, without any network call, where the required Bitbucket group (email, API token, workspace) comes from: `{"groups": {"bitbucket": "env" \| "hub" \| "local" \| "unset"}}`. mcp-hub uses it for its Config tab. Names only. |
 
 The context pack checks the latest PR head before returning data and refreshes all comment pages on every report, even when commits are unchanged. Sanitized full comment bodies are stored in the encrypted review sidecar; report summaries show a bounded preview. If a comment fetch is incomplete, the previous complete snapshot stays active and the report identifies its age and the sanitized warning. If the PR metadata check is unavailable, comments are still refreshed independently. Approval and build counts are fetched live and never stored; build statuses are limited to two pages. The companion does not assign severity to review comments; the AI agent interprets their text.
 

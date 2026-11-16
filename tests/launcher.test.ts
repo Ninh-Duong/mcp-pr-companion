@@ -100,7 +100,7 @@ try {
   send({ method: 'notifications/initialized' });
   send({ id: 2, method: 'tools/list' });
   assert.deepEqual((await waitFor(2)).result.tools.map((tool: { name: string }) => tool.name).sort(), [
-    'check_bitbucket_connection', 'get_pr_comment', 'get_pr_comments', 'get_pr_context_pack', 'get_pr_file_changes',
+    'check_bitbucket_connection', 'config_status', 'get_pr_comment', 'get_pr_comments', 'get_pr_context_pack', 'get_pr_file_changes',
     'get_pr_file_context', 'get_pr_sync_status', 'list_my_open_prs', 'list_synced_prs', 'search_pr_files', 'sync_my_open_prs'
   ]);
 } finally {
@@ -181,7 +181,8 @@ const bareMessages = [
   { id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'launcher-test', version: '0' } } },
   { method: 'notifications/initialized' },
   { id: 2, method: 'tools/list' },
-  { id: 3, method: 'tools/call', params: { name: 'check_bitbucket_connection', arguments: {} } }
+  { id: 3, method: 'tools/call', params: { name: 'check_bitbucket_connection', arguments: {} } },
+  { id: 4, method: 'tools/call', params: { name: 'config_status', arguments: {} } }
 ];
 const bare = spawnSync(process.execPath, ['bin/cli.js', 'server'], {
   cwd: fixture, env: { ...baseEnv, NODE_OPTIONS: '--require=./no-network.cjs' }, encoding: 'utf8', timeout: 60_000,
@@ -189,9 +190,10 @@ const bare = spawnSync(process.execPath, ['bin/cli.js', 'server'], {
 });
 const bareById = new Map(bare.stdout.trim().split('\n').map(line => JSON.parse(line)).map(message => [message.id, message]));
 assert.equal(bare.status, 0, 'the server starts and exits cleanly without credentials');
-assert.equal(bareById.get(2).result.tools.length, 11, 'tools are listed without credentials');
+assert.equal(bareById.get(2).result.tools.length, 12, 'tools are listed without credentials');
 assert.equal(bareById.get(3).result.isError, true, 'the check tool fails instead of the launcher');
 assert.match(bareById.get(3).result.content[0].text, /No Bitbucket credentials/);
+assert.deepEqual(JSON.parse(bareById.get(4).result.content[0].text), { groups: { bitbucket: 'unset' } }, 'config_status reports the missing group offline');
 assert.match(bare.stderr, /Warning: BITBUCKET_EMAIL, BITBUCKET_API_TOKEN not set/);
 assert.ok(!fs.existsSync(path.join(fixture, '.env')), 'the server never creates .env');
 assert.ok(!fs.existsSync(path.join(fixture, 'network-attempted')), 'no network use without credentials');

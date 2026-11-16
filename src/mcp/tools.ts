@@ -15,6 +15,7 @@ export const INSTRUCTIONS = `mcp-pr-companion provides sanitized Bitbucket PR co
 3. Use get_pr_comments(pr_url) for comment previews and resolved threads; use get_pr_comment(pr_url, comment_id, offset, max_chars, snapshot_id) to read the full sanitized text of a long comment in pages. Pass the returned snapshot_id with each next_offset; if the snapshot changes, restart at offset=0.
 Re-review: open only ids in the pack's "Changed since last sync" section.
 No PR URL? list_my_open_prs finds the account's open PRs; list_synced_prs lists encrypted local PRs by status. sync_my_open_prs syncs open PRs; show its prs as a table.
+config_status reports offline where the Bitbucket settings come from (names only).
 The cache is encrypted. Never read ai-context/ files directly. "No access: …" means the access check failed.
 Paths and text are sanitized; filter on paths returned by search_pr_files. Tools never write to Bitbucket.`;
 
@@ -209,6 +210,18 @@ export function createServer(): McpServer {
         await new BitbucketCollector().checkConnection();
         return json({ connected: true, config_source: ConfigManager.sources() });
       })
+  );
+
+  server.registerTool(
+    'config_status',
+    {
+      title: 'Configuration status',
+      description:
+        'Reports where each required setting group comes from, without any network call. Returns JSON {groups: {bitbucket}}; bitbucket is env, hub, local or unset (unset when the email, API token or workspace is missing; otherwise the source of the API token). Names only, never values. Changes nothing.',
+      inputSchema: {},
+      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false }
+    },
+    () => run('config_status', () => json({ groups: ConfigManager.requirementSources() }))
   );
 
   server.registerTool(

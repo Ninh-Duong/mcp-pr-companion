@@ -649,6 +649,34 @@ assert.ok(unauth.isError && /HTTP 401/.test(unauth.text) && !unauth.text.include
 userStatus = 200;
 console.log('  ✓ check_bitbucket_connection reports success and auth failures');
 
+// 11b. config_status: source of the hub-requirements "bitbucket" group, offline, names only
+{
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (() => { throw new Error('config_status must not call the network'); }) as typeof fetch;
+  const status = async () => {
+    const result = await call('config_status', {});
+    assert.ok(!result.isError, result.text);
+    assert.ok(!result.text.includes('test-token') && !result.text.includes('dev@example.com'), 'config_status carries names only');
+    return JSON.parse(result.text);
+  };
+  try {
+    assert.deepEqual(await status(), { groups: { bitbucket: 'unset' } }, 'workspace missing makes the group unset');
+    process.env.BITBUCKET_WORKSPACE = 'acme-ws';
+    assert.deepEqual(await status(), { groups: { bitbucket: 'local' } }, 'without the launcher, set values count as local');
+    process.env.PR_COMPANION_CONFIG_SOURCES = JSON.stringify({ BITBUCKET_EMAIL: 'local', BITBUCKET_API_TOKEN: 'hub', BITBUCKET_WORKSPACE: 'hub' });
+    assert.deepEqual(await status(), { groups: { bitbucket: 'hub' } }, 'reports the token source');
+    process.env.PR_COMPANION_CONFIG_SOURCES = JSON.stringify({ BITBUCKET_EMAIL: 'env', BITBUCKET_API_TOKEN: 'env', BITBUCKET_WORKSPACE: 'local' });
+    assert.deepEqual(await status(), { groups: { bitbucket: 'env' } });
+    process.env.PR_COMPANION_CONFIG_SOURCES = JSON.stringify({ BITBUCKET_EMAIL: 'hub', BITBUCKET_API_TOKEN: 'hub', BITBUCKET_WORKSPACE: 'unset' });
+    assert.deepEqual(await status(), { groups: { bitbucket: 'unset' } }, 'any unset key makes the group unset');
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.PR_COMPANION_CONFIG_SOURCES;
+    delete process.env.BITBUCKET_WORKSPACE;
+  }
+  console.log('  ✓ config_status reports the bitbucket group source without network calls');
+}
+
 // 12. ALLOWED_EMAILS is enforced on the MCP path
 process.env.ALLOWED_EMAILS = 'someone-else@example.com';
 (ConfigManager as any).cached = null;

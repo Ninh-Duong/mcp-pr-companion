@@ -46,28 +46,40 @@ export class ConfigManager {
     return this.cached;
   }
 
-  /**
-   * Source of each value group, from PR_COMPANION_CONFIG_SOURCES (set by bin/cli.js). Names only, never values.
-   * credentials = the source of BITBUCKET_API_TOKEN. Without the launcher (e.g. tests), a set value counts as local.
-   */
-  static sources(): ConfigSources {
+  /** Source of one variable, from PR_COMPANION_CONFIG_SOURCES (set by bin/cli.js). Without the launcher (e.g. tests), a set value counts as local. */
+  private static sourceOf(key: string): ConfigSource {
     let given: Record<string, unknown> = {};
     try {
       given = JSON.parse(process.env.PR_COMPANION_CONFIG_SOURCES || '{}');
     } catch {
       // Malformed: fall back to local/unset below.
     }
-    const of = (key: string): ConfigSource => {
-      const value = given?.[key];
-      if (typeof value === 'string' && SOURCES.includes(value)) return value as ConfigSource;
-      return (process.env[key] || '').trim() ? 'local' : 'unset';
-    };
+    const value = given?.[key];
+    if (typeof value === 'string' && SOURCES.includes(value)) return value as ConfigSource;
+    return (process.env[key] || '').trim() ? 'local' : 'unset';
+  }
+
+  /**
+   * Source of each value group. Names only, never values.
+   * credentials = the source of BITBUCKET_API_TOKEN.
+   */
+  static sources(): ConfigSources {
     return {
-      credentials: of('BITBUCKET_API_TOKEN'),
-      workspace: of('BITBUCKET_WORKSPACE'),
-      repository: of('BITBUCKET_REPOSITORY'),
-      allowed_emails: of('ALLOWED_EMAILS')
+      credentials: this.sourceOf('BITBUCKET_API_TOKEN'),
+      workspace: this.sourceOf('BITBUCKET_WORKSPACE'),
+      repository: this.sourceOf('BITBUCKET_REPOSITORY'),
+      allowed_emails: this.sourceOf('ALLOWED_EMAILS')
     };
+  }
+
+  /**
+   * Source of each hub-requirements.json group, for the Hub's config_status call. Names only, never values.
+   * "bitbucket" (email, api_token, workspace) is unset when any of them is unset, else the token's source.
+   */
+  static requirementSources(): { bitbucket: ConfigSource } {
+    const keys = ['BITBUCKET_EMAIL', 'BITBUCKET_API_TOKEN', 'BITBUCKET_WORKSPACE'];
+    const bitbucket = keys.some(key => this.sourceOf(key) === 'unset') ? 'unset' : this.sourceOf('BITBUCKET_API_TOKEN');
+    return { bitbucket };
   }
 
   /**
