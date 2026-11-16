@@ -2,6 +2,7 @@
   "version": 1,
   "groups": [
     {
+      "id": "bitbucket",
       "label": "Bitbucket",
       "anyOf": [
         ["bitbucket.email", "bitbucket.api_token", "bitbucket.workspace"]

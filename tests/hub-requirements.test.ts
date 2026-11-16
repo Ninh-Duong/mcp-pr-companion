@@ -10,6 +10,7 @@ const requirements = JSON.parse(readFileSync(path.join(root, 'hub-requirements.j
 const launcher = readFileSync(path.join(root, 'bin', 'cli.js'), 'utf8');
 
 assert.equal(requirements.version, 1);
+assert.deepEqual(requirements.groups.map((group: { id: string }) => group.id), ['bitbucket'], 'group ids match the config_status groups');
 for (const group of requirements.groups) {
   for (const alternative of group.anyOf) {
     for (const key of alternative) {

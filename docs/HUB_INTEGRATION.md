@@ -51,6 +51,7 @@ The hub passes `CENTRAL_CONFIG_PATH` (for example `../mcp-hub/config/private/mcp
 - Without `CENTRAL_CONFIG_PATH` (standalone), only `.env` applies, as before.
 - `hub-requirements.json` (repo root) lists the Bitbucket fields mcp-hub checks in the hub block: `email`, `api_token`, `workspace`. A gap shows as **Config incomplete** in the mcp-hub desktop app; the server still starts and uses `.env`.
 - A missing or broken hub file, or one without a `bitbucket` block, logs a launcher warning (stderr and `Logs/mcp-server.log`) and `.env` is used. The child never writes the hub file.
+- `config_status` (offline) reports the source of the `hub-requirements.json` group `bitbucket`. Only mcp-hub calls it, after each connect; it is not in the allowlist, so agents never see it.
 - `node bin/cli.js check` and `check_bitbucket_connection` report each group's source (`env`, `hub`, `local`, `unset`): never values, never the hub file path. `credentials` is the source of `BITBUCKET_API_TOKEN`.
 
 ## 3. Registration (`config/private/hub.json` in the hub)
@@ -93,6 +94,7 @@ Both entries start `enabled: false`. Enable them after the child's local `check`
 | Applies a per-call timeout | Any PR-specific read may check metadata and sync a changed/missing revision; only changed PRs download the full diff. `get_pr_context_pack` also fetches all comment pages and live statuses. `sync_my_open_prs` can process many PRs. A large open-PR batch can approach `timeoutSeconds`; call it per repository or raise the timeout if observed calls need it. |
 | Launches the child once per client session | `AUTO_SYNC_ON_START=true` (child `.env`, or `env` in the hub child config) syncs in the background at each launch |
 | Needs a read-only upstream health check for `scripts/smoke.py` (`docs/child-mcp-compatibility.md`) | `check_bitbucket_connection` returns `{"connected": true, "config_source": {"credentials", "workspace", "repository", "allowed_emails"}}` only when the token authenticates; each source is `env`, `hub`, `local` or `unset` |
+| Reads `hub-requirements.json` and asks where each required group's values come from, so a `.env` account is not shown as "config incomplete" | `config_status` returns `{"groups": {"bitbucket": "<source>"}}` (group ids match `hub-requirements.json`): `unset` if email, token or workspace is unset, otherwise the token's source (`env`, `hub`, `local`). No network call, no cache unlock, names only |
 | Passes `CENTRAL_CONFIG_PATH` to its JSON file | The launcher fills unset Bitbucket values from its `bitbucket` block (§2), falls back to `.env` with a warning when the file is missing or broken, and never writes it |
 
 `get_pr_comments` reads the latest complete encrypted snapshot with bounded previews; `get_pr_comment` pages the full sanitized body. A report refreshes the snapshot even if commits are unchanged. Incomplete refresh keeps the previous complete snapshot and exposes its age and sanitized warning. Approval/build statuses are live-only, and the companion does not infer comment severity. PR-specific cache readers declare their possible local cache writes in MCP annotations.
