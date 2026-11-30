@@ -5,7 +5,7 @@
 //   3. dist/ matches the current sources        (otherwise: npm run build)
 //   4. the required settings are present         (otherwise: create .env from .env.example and stop;
 //      the MCP server still starts without credentials and its tools report what is missing)
-//      Priority per value: process env > the Hub's "bitbucket" block (CENTRAL_CONFIG_PATH) > .env; empty = unset.
+//      Priority per value: process env > .env > the Hub's "bitbucket" block (CENTRAL_CONFIG_PATH); empty = unset.
 // Only Node built-ins are used so this runs on a fresh clone. Every message goes to stderr:
 // stdout belongs to the MCP JSON-RPC stream when running the server.
 //
@@ -124,24 +124,30 @@ function readHubSection() {
   return {};
 }
 
-// Fills unset values: process env > Hub "bitbucket" block > .env (process.loadEnvFile never overrides).
+// Fills unset values: process env > .env (the child's own file) > Hub "bitbucket" block (process.loadEnvFile never overrides).
 // Records each HUB_KEYS source (env | hub | local | unset) in PR_COMPANION_CONFIG_SOURCES for the server.
 let sources;
 function loadConfig() {
   if (sources) return sources;
   sources = {};
   const hub = readHubSection();
+  for (const key of Object.values(HUB_KEYS)) {
+    if (isSet(key)) sources[key] = 'env';
+    else delete process.env[key]; // empty = unset, so .env or the Hub can fill it
+  }
+  if (fs.existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
   for (const [field, key] of Object.entries(HUB_KEYS)) {
-    if (isSet(key)) { sources[key] = 'env'; continue; }
-    delete process.env[key]; // empty = unset, so the Hub or .env can fill it
+    if (sources[key]) continue;
+    if (isSet(key)) { sources[key] = 'local'; continue; }
+    delete process.env[key]; // .env may hold an empty value
     const value = Array.isArray(hub[field]) ? hub[field].join(',') : hub[field];
     if (typeof value === 'string' && value.trim()) {
       process.env[key] = value.trim();
       sources[key] = 'hub';
+    } else {
+      sources[key] = 'unset';
     }
   }
-  if (fs.existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
-  for (const key of Object.values(HUB_KEYS)) sources[key] ??= isSet(key) ? 'local' : 'unset';
   process.env.PR_COMPANION_CONFIG_SOURCES = JSON.stringify(sources);
   return sources;
 }

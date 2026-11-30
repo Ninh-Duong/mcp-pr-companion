@@ -119,7 +119,7 @@ assert.ok(!fs.existsSync(path.join(fixture, '.env')), 'dummy environment needs n
 assert.ok(fs.existsSync(path.join(fixture, 'Logs', 'mcp-server.log')), 'launcher keeps runtime files in its isolated project');
 console.log('  ✓ launcher: package freshness + no-network Hub stdio handshake');
 
-// Hub config (CENTRAL_CONFIG_PATH): process env > Hub "bitbucket" block > .env; empty = unset.
+// Hub config (CENTRAL_CONFIG_PATH): process env > .env > Hub "bitbucket" block; empty = unset.
 const baseEnv: NodeJS.ProcessEnv = { ...env };
 for (const key of ['BITBUCKET_EMAIL', 'BITBUCKET_API_TOKEN', 'BITBUCKET_REPOSITORY']) delete baseEnv[key];
 const hubDir = path.join(fixture, 'hub-config');
@@ -154,7 +154,7 @@ assert.match(hubRun.config, /credentials: hub/);
 
 fs.writeFileSync(path.join(fixture, '.env'), 'BITBUCKET_EMAIL=local@example.com\nBITBUCKET_API_TOKEN=dummy-local-token\nBITBUCKET_REPOSITORY=example/local\nALLOWED_EMAILS=\n');
 hubRun = check({ CENTRAL_CONFIG_PATH: hubRel, ALLOWED_EMAILS: '' });
-assert.match(hubRun.config, /credentials: hub, workspace: unset, repository: hub, allowed_emails: hub/, 'hub beats .env');
+assert.match(hubRun.config, /credentials: local, workspace: unset, repository: local, allowed_emails: hub/, '.env beats hub; an empty .env value falls through to hub');
 
 fs.writeFileSync(path.join(hubDir, 'empty.json'), JSON.stringify({ bitbucket: { email: '', api_token: '', repository: '' } }));
 hubRun = check({ CENTRAL_CONFIG_PATH: 'hub-config/empty.json', BITBUCKET_API_TOKEN: '' });
