@@ -8,6 +8,6 @@
 - [x] Long comment bodies can be reconstructed exactly through bounded pages; continuations are pinned to `snapshot_id`.
 - [x] Authors are hidden by default and visible only under the configured opt-in.
 - [x] Tool annotations accurately identify calls that can sync or write encrypted cache.
-- [x] Companion and mcp-hub contracts describe the same workflow and schemas.
+- [x] Companion and batonworks contracts describe the same workflow and schemas.
 
 **Evidence**: `npm test` passed all 25 test files; `npx tsc --noEmit` passed. Hub docs QC and JSON parse also passed after the contract update.

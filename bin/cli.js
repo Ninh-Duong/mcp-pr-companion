@@ -48,7 +48,7 @@ const HUB_KEYS = {
   allowed_emails: 'ALLOWED_EMAILS'
 };
 
-// Also appended to Logs/mcp-server.log: mcp-hub discards a child's stderr, so startup failures
+// Also appended to Logs/mcp-server.log: batonworks discards a child's stderr, so startup failures
 // (missing .env, failed build) would otherwise be invisible.
 const LOG_FILE = path.join(root, 'Logs', 'mcp-server.log');
 const log = msg => {
@@ -109,7 +109,7 @@ function checkBuild() {
 
 const isSet = key => (process.env[key] || '').trim() !== '';
 
-// mcp-hub passes CENTRAL_CONFIG_PATH (relative paths resolve against this repo, not the cwd).
+// batonworks passes CENTRAL_CONFIG_PATH (relative paths resolve against this repo, not the cwd).
 // A missing or broken file is a warning: .env still applies. The file is never written.
 function readHubSection() {
   const file = process.env.CENTRAL_CONFIG_PATH;

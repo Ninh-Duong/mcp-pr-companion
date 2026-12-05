@@ -44,7 +44,7 @@ Reuse existing modules and standard-library capabilities before introducing abst
 ## Development and Review Gates
 
 - Tests run in isolated temporary working directories and MUST NOT contact the real Bitbucket API.
-- Every changed tool contract MUST be reflected in `src/mcp/tools.ts`, the README, the child integration guide, and the mcp-hub child contract.
+- Every changed tool contract MUST be reflected in `src/mcp/tools.ts`, the README, the child integration guide, and the batonworks child contract.
 - Before completion, run `npm test`, `npx tsc --noEmit`, and `node bin/cli.js check`; report any environment-dependent result accurately.
 
 ## Governance

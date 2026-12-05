@@ -18,7 +18,7 @@ Use a no-TTL PR head check before each PR-specific data read. Reuse the active s
 
 **Testing**: `npm test` (isolated temp cwd), `npx tsc --noEmit`, and `node bin/cli.js check`.
 
-**Target Platform**: Windows and other Node.js-supported platforms; MCP stdio child under mcp-hub.
+**Target Platform**: Windows and other Node.js-supported platforms; MCP stdio child under batonworks.
 
 **Project Type**: Read-only Bitbucket MCP server and CLI with encrypted local cache.
 
@@ -82,7 +82,7 @@ Existing readers and v4 schemas stay compatible. The sidecar lives at `ai-contex
 - Coordinator owns Spec Kit artifacts and shared interfaces; research agents only return findings.
 - Storage agent implements the sidecar store and its tests first. Freshness/comment orchestration depends on that interface and runs afterward.
 - Storage integration must preserve sidecars when `RevisionWriter` migrates a PR between status directories; select the newest valid complete snapshot and keep the source intact if migration fails.
-- Once the public tool contract is fixed, separate agents may update child docs and the sibling mcp-hub contract in parallel. No two implementers edit the same source/test file at once.
+- Once the public tool contract is fixed, separate agents may update child docs and the sibling batonworks contract in parallel. No two implementers edit the same source/test file at once.
 - Each task uses a fresh implementer and task reviewer under `subagent-driven-development`; TDD is mandatory. Coordinator integrates and resolves review findings.
 
 ### Execution stages and skills

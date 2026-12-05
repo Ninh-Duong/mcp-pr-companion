@@ -114,7 +114,7 @@ description: "Dependency-ordered implementation tasks for complete PR review dat
 ### Implementation
 
 - [x] T031 [US4] Persist only sanitized author display names when `PRIVACY_REMOVE_AUTHOR=false`; omit author otherwise while always retaining `author_kind` in `src/core/bitbucket/bitbucket.collector.ts` or comment projection module.
-- [x] T032 [US4] Set `PRIVACY_REMOVE_AUTHOR=false` only in the intended mcp-hub child deployment configuration, after checking the mcp-hub child contract and config conventions; do not alter global default or print config secrets.
+- [x] T032 [US4] Set `PRIVACY_REMOVE_AUTHOR=false` only in the intended batonworks child deployment configuration, after checking the batonworks child contract and config conventions; do not alter global default or print config secrets.
 - [x] T033 [US4] Document privacy configuration in `.env.example`, `README.md`, `docs/ENCRYPTION.md`, and `docs/HUB_INTEGRATION.md` without exposing real names or values beyond the boolean setting.
 
 **Checkpoint**: Default remains hidden; opted-in deployment includes only sanitized display names.
@@ -126,7 +126,7 @@ description: "Dependency-ordered implementation tasks for complete PR review dat
 - [x] T034 [P] Update `src/mcp/tools.ts` `INSTRUCTIONS`, tool descriptions and annotations for freshness, report-time snapshot writes, list paging, and `get_pr_comment`.
 - [x] T035 [P] Update the README tool table, configuration table, and report workflow in `README.md`.
 - [x] T036 [P] Update encrypted layout and freshness pipeline documentation in `docs/ARCHITECTURE.md` and `docs/ENCRYPTION.md`.
-- [x] T037 [P] Update `docs/HUB_INTEGRATION.md` and `../mcp-hub/docs/mcps/mcp-pr-companion.md` for the new tool contract, annotations, workflow, and privacy behavior; update any Hub allowlist only if required by its documented compatibility process.
+- [x] T037 [P] Update `docs/HUB_INTEGRATION.md` and `../batonworks/contracts/mcp-pr-companion.md` for the new tool contract, annotations, workflow, and privacy behavior; update any Hub allowlist only if required by its documented compatibility process.
 - [x] T038 [P] Add acceptance checklist results to `agent-plans/001-pr-data-completeness/checklists/storage-security.md` and `agent-plans/001-pr-data-completeness/checklists/mcp-contract.md`.
 - [x] T039 Run full `npm test`, `npx tsc --noEmit`, and `node bin/cli.js check`; record outputs and any environment limitation in `agent-plans/001-pr-data-completeness/quickstart.md`.
 - [x] T040 Run `speckit-converge` against the implementation and append any remaining work to this file before resolving it.

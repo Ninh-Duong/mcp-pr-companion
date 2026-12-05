@@ -8,7 +8,7 @@ You can use it in three ways:
 |---|---|---|
 | Interactive terminal menu | .\run.cmd cmd | Browse your PRs, sync one PR, generate several PRs, or view decrypted context |
 | Batch generation | .\run.cmd generate-all | Generate context for all of your open PRs across the configured repositories |
-| MCP server | .\run.cmd | Let an AI client retrieve PR context directly or through [mcp-hub](docs/HUB_INTEGRATION.md) |
+| MCP server | .\run.cmd | Let an AI client retrieve PR context directly or through [batonworks](docs/HUB_INTEGRATION.md) |
 
 ## 1. Quick start
 
@@ -129,7 +129,7 @@ Add the server to the MCP configuration for Claude Code, Cursor, VS Code, or ano
 
 Give the AI a Bitbucket PR URL, for example: Summarize https://bitbucket.org/<workspace>/<repo>/pull-requests/123.
 
-The MCP tools (prefixed with pr__ when exposed through mcp-hub) are:
+The MCP tools (prefixed with pr__ when exposed through batonworks) are:
 
 | Tool | Purpose |
 |---|---|
@@ -144,7 +144,7 @@ The MCP tools (prefixed with pr__ when exposed through mcp-hub) are:
 | list_my_open_prs | List your open PRs and their pr_url for a configured repository or all configured repositories. |
 | sync_my_open_prs | Sync your open PRs for one or all configured repositories. PRs whose cached revision matches the listing cost no extra request. This existing tool retains its open-only behavior. |
 | check_bitbucket_connection | Check live Bitbucket credentials and the account allowlist; also reports where each setting group came from (env, hub, local, unset). |
-| config_status | Report, without any network call, where the required Bitbucket group (email, API token, workspace) comes from: `{"groups": {"bitbucket": "env" \| "hub" \| "local" \| "unset"}}`. mcp-hub uses it for its Config tab. Names only. |
+| config_status | Report, without any network call, where the required Bitbucket group (email, API token, workspace) comes from: `{"groups": {"bitbucket": "env" \| "hub" \| "local" \| "unset"}}`. batonworks uses it for its Config tab. Names only. |
 
 The context pack checks the latest PR head before returning data and refreshes all comment pages on every report, even when commits are unchanged. Sanitized full comment bodies are stored in the encrypted review sidecar; report summaries show a bounded preview. If a comment fetch is incomplete, the previous complete snapshot stays active and the report identifies its age and the sanitized warning. If the PR metadata check is unavailable, comments are still refreshed independently. Approval and build counts are fetched live and never stored; build statuses are limited to two pages. The companion does not assign severity to review comments; the AI agent interprets their text.
 
@@ -154,18 +154,20 @@ To discover cached PRs, call list_synced_prs and filter by status. Then start ea
 
 Run the CLI sync command locally to fetch historical groups, then use list_synced_prs through MCP to browse the encrypted cache. Every PR-specific read checks the latest head by default (`FRESHNESS_TTL_SECONDS=0`); unchanged revisions avoid another commits/diff download, while changed or missing revisions sync before data is returned. Comment reads use the last complete encrypted snapshot; only a context-pack report refreshes comments from Bitbucket. `list_my_open_prs` discovers open PRs live. If freshness metadata is unavailable, cached revision data is labeled with a warning, and comment refresh is still attempted independently. The Hub's `pr__sync_my_open_prs` tool keeps its existing open-only behavior. `AUTO_SYNC_ON_START=true` syncs open PRs in the background whenever the MCP server starts.
 
-### Run under mcp-hub
+### Run under batonworks
 
-1. Clone this repository beside mcp-hub: <parent>/mcp-hub and <parent>/mcp-pr-companion. The Hub template runs node bin/cli.js server from the child repository.
+**Former name:** the hub was called `mcp-hub` until 2026-12-05, so older commits, issues, and notes use that name.
+
+1. Clone this repository beside batonworks: <parent>/batonworks and <parent>/mcp-pr-companion. The Hub template runs node bin/cli.js server from the child repository.
 2. Run node bin/cli.js prepare once to install dependencies and build.
 3. Put credentials in the Hub's bitbucket block (the Hub passes its file as CENTRAL_CONFIG_PATH) or in this repository's .env. Per value, process env wins over .env, which wins over the Hub block; empty values count as unset. A missing or broken Hub file logs a warning and .env is used. check and check_bitbucket_connection report where each value group came from (env, hub, local, or unset), never the values.
 4. The Hub exposes child tools with the pr__ prefix.
 
-See [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md) and the Hub contract at ../mcp-hub/docs/mcps/mcp-pr-companion.md.
+See [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md) and the Hub contract at ../batonworks/contracts/mcp-pr-companion.md.
 
 ## 4. Configuration
 
-All configuration is stored in .env. Under mcp-hub, the five Bitbucket values below can also come from the Hub's bitbucket block (priority: process env > .env > Hub block > default; empty = unset). See [.env.example](.env.example) for the full list.
+All configuration is stored in .env. Under batonworks, the five Bitbucket values below can also come from the Hub's bitbucket block (priority: process env > .env > Hub block > default; empty = unset). See [.env.example](.env.example) for the full list.
 
 | Variable | Required | Purpose |
 |---|---|---|
@@ -174,7 +176,7 @@ All configuration is stored in .env. Under mcp-hub, the five Bitbucket values be
 | BITBUCKET_REPOSITORY | For cmd, generate-all, sync, and check | Comma-separated repository list. generate-all and sync process all configured repositories; `sync` accepts `open`, `draft`, `merged`, `declined`, or `all`. `cmd` lets you choose repositories. The MCP server can start without it when tools receive an explicit repository or PR URL. `list_synced_prs` also uses it when `repository` is omitted. Hub: bitbucket.repository. |
 | BITBUCKET_WORKSPACE | No | Default workspace for repository entries without workspace/repo. Hub: bitbucket.workspace. |
 | ALLOWED_EMAILS | No | Comma-separated account allowlist; empty allows any account with valid repository access. Hub: bitbucket.allowed_emails (string or array). |
-| CENTRAL_CONFIG_PATH | No | Set by mcp-hub: path to the Hub's JSON file (relative to this repository). Only its bitbucket block is read; the file is never written. |
+| CENTRAL_CONFIG_PATH | No | Set by batonworks: path to the Hub's JSON file (relative to this repository). Only its bitbucket block is read; the file is never written. |
 | AUTO_SYNC_ON_START | No | true syncs the account's open PRs in configured repositories in the background. Default: false. |
 | FRESHNESS_TTL_SECONDS | No | Seconds after a successful freshness check during which PR-specific reads do not re-check the PR on Bitbucket. 0 checks on every call. Default: 0. |
 | TICKET_PREFIXES | No | Preferred ticket prefixes. Default: WCE-,PROJ-,JIRA-. The tool also detects KEY-123 in branch names or [KEY-123] in titles. |
@@ -223,7 +225,7 @@ Run .\run.cmd check first.
 
 | Message | Resolution |
 |---|---|
-| Fill in BITBUCKET_... in .env or the Hub's bitbucket block | Fill in the missing setting in .env or, under mcp-hub, in the Hub's bitbucket block. (`cmd`, `sync`, `generate-all` and `check` stop with this; the MCP server still starts and its tools answer `No Bitbucket credentials`.) |
+| Fill in BITBUCKET_... in .env or the Hub's bitbucket block | Fill in the missing setting in .env or, under batonworks, in the Hub's bitbucket block. (`cmd`, `sync`, `generate-all` and `check` stop with this; the MCP server still starts and its tools answer `No Bitbucket credentials`.) |
 | Email or API token invalid | Check the account email and token or create a new token. |
 | Repository read access failed | Check BITBUCKET_REPOSITORY and the read:repository scope. |
 | No access: this account cannot read <ws>/<repo> | The configured account cannot read the repository, so it cannot unlock the encrypted cache. |
@@ -269,5 +271,5 @@ Developer and agent documentation:
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Pipeline, storage layout, atomic writes, and freshness checks |
 | [docs/STANDARDS.md](docs/STANDARDS.md) | Coding conventions, MCP contract, and privacy contract |
 | [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) | Dependency rationale and packages deliberately avoided |
-| [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md) | Running as an mcp-hub child |
+| [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md) | Running as a batonworks child |
 | [docs/ENCRYPTION.md](docs/ENCRYPTION.md) | ai-context encryption, key source, access gate, limitations, and migration |

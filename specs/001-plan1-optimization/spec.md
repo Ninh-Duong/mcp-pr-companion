@@ -149,4 +149,4 @@ As a developer maintaining `src/mcp/`, I want the 500-line `PRContextService` mo
 
 - **Deferred (`OPS-2`)**: Automated pruning of `merged`/`declined` PR directories under `ai-context/` deletes user data and remains deferred pending an owner retention policy.
 - **Deferred (`PRC1 v: 2`)**: Path-bound AAD requires a `PRC1` header version bump and stays documented as an upgrade path rather than implemented now.
-- **External (`OPS-3` & sibling `../mcp-hub`)**: `mcp-jira-sync` log redaction and committing edits in the sibling `../mcp-hub` repository lie outside this workspace; contract updates for `../mcp-hub` are documented as a handoff patch.
+- **External (`OPS-3` & sibling `../batonworks`)**: `mcp-jira-sync` log redaction and committing edits in the sibling `../batonworks` repository lie outside this workspace; contract updates for `../batonworks` are documented as a handoff patch.
