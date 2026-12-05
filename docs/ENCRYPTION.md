@@ -69,7 +69,7 @@ sequenceDiagram
 
 | Who | How |
 |---|---|
-| AI agent (direct or via mcp-hub) | The MCP tools (`get_pr_context_pack`, `search_pr_files`, `get_pr_file_context`, …). Never open `ai-context/` files directly. |
+| AI agent (direct or via batonworks) | The MCP tools (`get_pr_context_pack`, `search_pr_files`, `get_pr_file_context`, …). Never open `ai-context/` files directly. |
 | Developer | `node bin/cli.js cmd` → log in → **View synced PR context (decrypted)**. It picks a synced PR and prints `context.md` or one file's detail. |
 
 Plaintext is printed or returned and never written back to disk. `list_synced_prs` lists local revisions by status after unlocking their repositories.

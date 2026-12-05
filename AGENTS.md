@@ -2,7 +2,7 @@
 
 This repository is built almost entirely by AI agents. Any agent that edits it (Claude, Codex, Gemini, Cursor, Copilot, …) must follow this file. When something here conflicts with your habits, this file wins. When it conflicts with the code, the code is a bug: fix the code or ask the user. Do not quietly change the rule.
 
-**What this is:** a read-only MCP server (stdio) plus a terminal CLI. Both turn Bitbucket Cloud pull requests into privacy-sanitized, paged context for AI agents. Most of the time it runs as a child of [mcp-hub](docs/HUB_INTEGRATION.md), which renames its tools to `pr__<tool>`.
+**What this is:** a read-only MCP server (stdio) plus a terminal CLI. Both turn Bitbucket Cloud pull requests into privacy-sanitized, paged context for AI agents. Most of the time it runs as a child of [batonworks](docs/HUB_INTEGRATION.md), which renames its tools to `pr__<tool>`.
 
 ---
 
@@ -18,7 +18,7 @@ This repository is built almost entirely by AI agents. Any agent that edits it (
 | 6 | **Paths are relative to the working directory, and the launcher sets it.** Every entry point runs through `bin/cli.js`, which spawns with `cwd` = project root. Keep using relative paths (`ai-context/`, `Logs/`, `.mcp-pr-companion/`) and never hardcode absolute paths. Tests rely on this: `tests/run.mjs` runs each file in a temp cwd. | Portable across machines and isolated in tests. | `tests/run.mjs` |
 | 7 | **The schema v4 on-disk format is frozen.** Do not rename `current.json`, `manifest.json`, `files.index.jsonl`, `commits.jsonl`, `coverage.json`, `files/<id>/change.json`, `patch.diff`, the `file_NNNN` id format or any schema field. Additive optional fields are fine; update the zod schema in `src/core/output/schema/` in the same change. | Existing `ai-context/` folders and other tools read them. | `tests/contract.test.ts` |
 | 8 | **No new dependency** without a row in [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) explaining why stdlib or an installed package cannot do it. | Supply chain and startup time. Every child of the hub runs `npm ci`. | review |
-| 9 | **Configuration lives only in env vars** (`.env`, loaded by `bin/cli.js` via `process.loadEnvFile`; under mcp-hub, `bin/cli.js` first fills unset Bitbucket values from the hub's `bitbucket` block in `CENTRAL_CONFIG_PATH`: process env > `.env` > hub, empty = unset, see [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md) §2). Read env in `src/config/config.manager.ts` only. Add each new variable to `.env.example` and the README config table. Never read `.env` from code, never print values, never commit `.env`. | One place to look, and secrets stay out of git. | `.gitignore` |
+| 9 | **Configuration lives only in env vars** (`.env`, loaded by `bin/cli.js` via `process.loadEnvFile`; under batonworks, `bin/cli.js` first fills unset Bitbucket values from the hub's `bitbucket` block in `CENTRAL_CONFIG_PATH`: process env > `.env` > hub, empty = unset, see [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md) §2). Read env in `src/config/config.manager.ts` only. Add each new variable to `.env.example` and the README config table. Never read `.env` from code, never print values, never commit `.env`. | One place to look, and secrets stay out of git. | `.gitignore` |
 | 10 | **`ALLOWED_EMAILS` is enforced on every path.** The CLI checks it at login; the MCP path checks it in `BitbucketCollector`'s constructor. Do not construct a `BitbucketClient` from env credentials anywhere else. | Lets a team lock the tool to known accounts. | `tests/server.test.ts` §12 |
 | 11 | **ai-context is encrypted at rest; only `secure-file.ts` touches its bytes.** Read and write every file under `ai-context/` through `readSecure` / `writeSecure` (`src/core/storage/secure-file.ts`), usually via `OutputReader` / `RevisionWriter`. Never `fs.readFileSync` / `writeFileSync` a file there, never decrypt elsewhere, and never put content in a file or folder name. An entry point must `await AccessGate.unlock(workspace, repo)` before reading or writing. The key material (repository UUID) stays in memory: never log it, return it or write it to disk. `PRC1` and the HKDF info string are frozen. See [docs/ENCRYPTION.md](docs/ENCRYPTION.md). | Users must not be able to read synced PR data without a successful Bitbucket check. | `tests/secure-file.test.ts`, `tests/server.test.ts` §9a |
 
@@ -31,7 +31,7 @@ This repository is built almost entirely by AI agents. Any agent that edits it (
 
   | You changed | Also update |
   |---|---|
-  | A tool's name, parameters or behaviour | `INSTRUCTIONS` in `src/mcp/tools.ts`, §4 below, the README tool table, `docs/HUB_INTEGRATION.md` §3, and `../mcp-hub/docs/mcps/mcp-pr-companion.md` (plus `../mcp-hub/scripts/smoke.py` if `check_bitbucket_connection` changes). Follow `../mcp-hub/docs/child-mcp-compatibility.md`. |
+  | A tool's name, parameters or behaviour | `INSTRUCTIONS` in `src/mcp/tools.ts`, §4 below, the README tool table, `docs/HUB_INTEGRATION.md` §3, and `../batonworks/contracts/mcp-pr-companion.md` (plus `../batonworks/scripts/smoke.py` if `check_bitbucket_connection` changes). Follow `../batonworks/docs/child-mcp-compatibility.md`. |
   | An env variable | `.env.example`, the README config table |
   | A dependency | `docs/DEPENDENCIES.md` |
   | The pipeline or the on-disk layout | `docs/ARCHITECTURE.md` |
@@ -90,7 +90,7 @@ PR tools that access a PR take `pr_url` (`https://bitbucket.org/{workspace}/{rep
 
 **Tool rule:** register with `server.registerTool(name, { title, description, inputSchema, annotations }, handler)` and wrap the body in `run(name, …)`. Set `readOnlyHint` (false only if the tool writes, even to the local cache) and `openWorldHint` (true if it calls Bitbucket). Errors are thrown as `Error` with an actionable message and become `isError` results prefixed `Error:`. The hub treats that prefix as a failure.
 
-**Instructions rule:** `INSTRUCTIONS` in `src/mcp/tools.ts` is sent on `initialize`. It is the only guidance an agent gets on a **direct** connection. mcp-hub does not forward it: under the hub, agents read the contract `../mcp-hub/docs/mcps/mcp-pr-companion.md` and tool descriptions prefixed `[pr via mcp-pr-companion]` (see [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md) §4). Keep it under 1,500 characters (Claude Code truncates server instructions at 4,096) and update it whenever a tool changes.
+**Instructions rule:** `INSTRUCTIONS` in `src/mcp/tools.ts` is sent on `initialize`. It is the only guidance an agent gets on a **direct** connection. batonworks does not forward it: under the hub, agents read the contract `../batonworks/contracts/mcp-pr-companion.md` and tool descriptions prefixed `[pr via mcp-pr-companion]` (see [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md) §4). Keep it under 1,500 characters (Claude Code truncates server instructions at 4,096) and update it whenever a tool changes.
 
 ### Adding a tool (3 steps)
 
@@ -118,5 +118,5 @@ PR tools that access a PR take `pr_url` (`https://bitbucket.org/{workspace}/{rep
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): pipeline, on-disk layout, atomicity, freshness.
 - [docs/STANDARDS.md](docs/STANDARDS.md): code style, tool and privacy contracts, error handling.
 - [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md): every dependency and what we deliberately avoid.
-- [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md): running as an mcp-hub child.
+- [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md): running as a batonworks child.
 - [docs/ENCRYPTION.md](docs/ENCRYPTION.md): encrypted ai-context format, key source, access gate, limits, migration.

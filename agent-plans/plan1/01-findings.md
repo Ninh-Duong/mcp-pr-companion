@@ -7,7 +7,7 @@ Line numbers refer to commit `9ef1cbc`. Severity: H = high, M = medium, L = low.
 | ID | Sev | Evidence | Finding | Session |
 |---|---|---|---|---|
 | SEC-1 | M | `src/core/privacy/secret.scanner.ts:81,86` | `password_assignment` starts with `\b`, which does not match after `_`, so `DB_PASSWORD=x`, `POSTGRES_PASSWORD: x` and `JWT_SECRET=x` pass unredacted. `api_token` knows only fixed prefixes, so a bare `token: x` / `SECRET=x` is missed. There is no Slack webhook rule. These secrets get stored and returned to agents and LLM providers, which breaks invariant 3. | S1 |
-| SEC-2 | M | `src/core/output/markdown.formatter.ts:76-91`, `src/mcp/context.service.ts:289-347` | The PR description, commit subjects, diffs and comments reach agents as plain text, with no untrusted marking. Under mcp-hub the same agent has SQL, logs and Jira tools, so a PR comment can carry a prompt injection. | S7 |
+| SEC-2 | M | `src/core/output/markdown.formatter.ts:76-91`, `src/mcp/context.service.ts:289-347` | The PR description, commit subjects, diffs and comments reach agents as plain text, with no untrusted marking. Under batonworks the same agent has SQL, logs and Jira tools, so a PR comment can carry a prompt injection. | S7 |
 | SEC-3 | L | `src/core/storage/secure-file.ts:85-105`, `src/core/output/output.reader.ts:25` | `decryptBuffer` takes the key from the header's repository, and nobody compares the header with the path being read. Ciphertext can be swapped between PRs, revisions or files, and repo A's data can be read under repo B's path while A is unlocked. Exploiting it needs local write access. | S2 (API), S6 (callers) |
 | SEC-4 | L | `docs/ENCRYPTION.md` | The key material is the repository UUID, which anyone holding the `.env` token can fetch, and anonymous users can fetch for public repos. The docs do not state that this is protection against casual reading, not confidentiality. | S2 |
 | SEC-5 | L | `bin/cli.js:168` | `npm ci` runs dependency install scripts whenever the lockfile changes, so a compromised dependency gets code execution. | S5 |
@@ -69,4 +69,4 @@ Line numbers refer to commit `9ef1cbc`. Severity: H = high, M = medium, L = low.
 |---|---|---|---|
 | OPS-1 | `src/core/logging/file.logger.ts:30`, `run-summary.ts:29` | `Logs/<date>/` folders are never deleted. | S5 |
 | OPS-2 | `ai-context/` | Merged and declined PR folders are kept forever. | **Deferred.** Deleting user data needs an owner decision. |
-| OPS-3 | outside this repo: `mcp-hub/logs/children/` | The mcp-jira-sync log records Atlassian `token=` URLs. | Out of scope. Report to the mcp-jira-sync owner. |
+| OPS-3 | outside this repo: `batonworks/logs/children/` | The mcp-jira-sync log records Atlassian `token=` URLs. | Out of scope. Report to the mcp-jira-sync owner. |

@@ -1,6 +1,6 @@
 # Dependencies
 
-Every package here costs install time on each fresh clone (mcp-hub runs `npm ci` through `bin/cli.js`) and adds supply-chain risk. Add one only with a row below that says why the stdlib or an existing package cannot do the job.
+Every package here costs install time on each fresh clone (batonworks runs `npm ci` through `bin/cli.js`) and adds supply-chain risk. Add one only with a row below that says why the stdlib or an existing package cannot do the job.
 
 ## Runtime (4)
 

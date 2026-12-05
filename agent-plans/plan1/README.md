@@ -65,7 +65,7 @@ An agent edits only the files its session owns. If a change elsewhere is needed,
 | `tests/server.test.ts`, `tests/pipeline.test.ts` | | S6, then S7 |
 | `src/mcp/tools.ts`, `src/core/output/markdown.formatter.ts` | | S7 |
 | `src/core/discovery/*`, `tests/discovery.test.ts` | | S7 |
-| `AGENTS.md` §4, `docs/HUB_INTEGRATION.md`, `../mcp-hub/docs/mcps/mcp-pr-companion.md` | | S7 |
+| `AGENTS.md` §4, `docs/HUB_INTEGRATION.md`, `../batonworks/contracts/mcp-pr-companion.md` | | S7 |
 | new files in `src/mcp/` | | S8 |
 | `docs/ARCHITECTURE.md` | | S9 |
 

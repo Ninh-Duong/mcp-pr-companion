@@ -109,7 +109,7 @@ description: "Wave-parallel SpecKit task list for Plan 1 Review Remediation & Pe
 - [ ] T032 [US3] Export `untrusted(source, text)` escaping `<\/?untrusted_pr_content` and wrap description, commits (`formatContextPack`), and diff (`formatFileDetail`) in `src/core/output/markdown.formatter.ts` (depends on T031)
 - [ ] T033 [US3] Add `options: { cache?: boolean } = {}` to `discoverOpenPRsWithWarnings` guarding `DiscoveryCache.setPRs` in `src/core/discovery/pr-discovery.service.ts` (keep CLI `tests/discovery.test.ts` default behavior)
 - [ ] T034 [US3] Extract `resolveTargets(repository?)`, parallelize repo discovery (`Promise.all` / `pLimit(3)` when `> 5`), pass `{ cache: false }`, page/sort `listMyOpenPRs` (`offset = 0`, `limit = 50`, max `200`), cap `unchanged` rows at `MAX_UNCHANGED_ROWS = 50` with `omitted_unchanged`, use in-place `.push()` for `byWhere`, wrap `reviewThreadsSection` (`comments`) & `reviewStatusSection` (`build_status`), and add `content_trust: 'untrusted'` to `getComments` in `src/mcp/context.service.ts` (depends on T032, T033)
-- [ ] T035 [US3] Register `offset` (`min 0, default 0`) & `limit` (`min 1, max 200, default 50`) on `list_my_open_prs`, update tool descriptions + `INSTRUCTIONS` (`< 1500` chars), and update `AGENTS.md` §4, `README.md` tool table, `docs/HUB_INTEGRATION.md` §3, plus generate sibling handoff doc `specs/001-plan1-optimization/mcp-hub-contract-handoff.md` (`tests/stdio.test.ts` passes) in `src/mcp/tools.ts` and `agent-plans/plan1/sessions/S7-tool-api-and-untrusted.md` (depends on T034)
+- [ ] T035 [US3] Register `offset` (`min 0, default 0`) & `limit` (`min 1, max 200, default 50`) on `list_my_open_prs`, update tool descriptions + `INSTRUCTIONS` (`< 1500` chars), and update `AGENTS.md` §4, `README.md` tool table, `docs/HUB_INTEGRATION.md` §3, plus generate sibling handoff doc `specs/001-plan1-optimization/batonworks-contract-handoff.md` (`tests/stdio.test.ts` passes) in `src/mcp/tools.ts` and `agent-plans/plan1/sessions/S7-tool-api-and-untrusted.md` (depends on T034)
 
 **Checkpoint — Wave 3 Merge & Gate**: Merge `S7`; verify `npm run typecheck && npm test`.
 
@@ -155,4 +155,4 @@ Phase 1 (Setup/SpecKit)
 ## Notes
 
 - Every Wave 1–4 author works in an isolated `swarm` `workspace: "share"` copy on its exclusive owned files, writing failing TDD tests before implementation and committing once verified by a swarm verifier.
-- Do not modify `../mcp-hub` directly from this workspace; deliver `specs/001-plan1-optimization/mcp-hub-contract-handoff.md` for manual/separate-repo commit unless requested.
+- Do not modify `../batonworks` directly from this workspace; deliver `specs/001-plan1-optimization/batonworks-contract-handoff.md` for manual/separate-repo commit unless requested.

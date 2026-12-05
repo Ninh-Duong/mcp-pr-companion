@@ -1,4 +1,4 @@
-// mcp-hub reads hub-requirements.json to warn when these Bitbucket values are empty in the Hub file.
+// batonworks reads hub-requirements.json to warn when these Bitbucket values are empty in the Hub file.
 // This checks that every key it names is a field the launcher (bin/cli.js HUB_KEYS) reads from the hub block.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -1,10 +1,10 @@
-# Running under mcp-hub
+# Running under batonworks
 
-[mcp-hub](../../mcp-hub) launches this repository as a local stdio child and exposes an allowlisted set of its tools to AI clients. The hub-side contract is `../mcp-hub/docs/mcps/mcp-pr-companion.md`. The shared rules every child must follow are in `../mcp-hub/docs/child-mcp-compatibility.md`, and the onboarding runbook is `../mcp-hub/docs/adding-a-child-mcp.md`.
+[batonworks](../../batonworks) launches this repository as a local stdio child and exposes an allowlisted set of its tools to AI clients. The hub-side contract is `../batonworks/contracts/mcp-pr-companion.md`. The shared rules every child must follow are in `../batonworks/docs/child-mcp-compatibility.md`, and the onboarding runbook is `../batonworks/docs/adding-a-child-mcp.md`.
 
 ## 1. Requirements
 
-- The repo sits next to the hub: `<parent>/mcp-hub` and `<parent>/mcp-pr-companion`.
+- The repo sits next to the hub: `<parent>/batonworks` and `<parent>/mcp-pr-companion`.
 - `BITBUCKET_EMAIL` and `BITBUCKET_API_TOKEN` are set in the hub's `bitbucket` block (see §2) or in this repo's `.env`.
 - `BITBUCKET_REPOSITORY` (with `BITBUCKET_WORKSPACE` for entries without a `workspace/` part) is optional for the MCP server when calls provide `pr_url` or `repository`. Set it for `list_my_open_prs`, `list_synced_prs`, or `sync_my_open_prs` when `repository` is omitted, for `AUTO_SYNC_ON_START`, and for `node bin/cli.js check`, which requires it.
 - `BITBUCKET_REPOSITORY` is also required by `node bin/cli.js sync <mode>`; the command syncs owned PRs across every configured repository.
@@ -33,7 +33,7 @@ Copy the hub template `config/mcps/mcp-pr-companion.example.json`:
 
 ### Credentials from the hub (`CENTRAL_CONFIG_PATH`)
 
-The hub passes `CENTRAL_CONFIG_PATH` (for example `../mcp-hub/config/private/mcps/mcp-pr-companion.json`). `bin/cli.js` resolves a relative path against this repo's root, not the cwd, and reads only the file's `bitbucket` block:
+The hub passes `CENTRAL_CONFIG_PATH` (for example `../batonworks/config/private/mcps/mcp-pr-companion.json`). `bin/cli.js` resolves a relative path against this repo's root, not the cwd, and reads only the file's `bitbucket` block:
 
 ```json
 "bitbucket": { "email": "", "api_token": "", "workspace": "", "repository": "", "allowed_emails": "" }
@@ -49,9 +49,9 @@ The hub passes `CENTRAL_CONFIG_PATH` (for example `../mcp-hub/config/private/mcp
 
 - Priority per value: process env > this repo's `.env` > hub `bitbucket` block > default. Empty strings count as unset.
 - Without `CENTRAL_CONFIG_PATH` (standalone), only `.env` applies, as before.
-- `hub-requirements.json` (repo root) lists the Bitbucket fields mcp-hub checks in the hub block: `email`, `api_token`, `workspace`. A gap shows as **Config incomplete** in the mcp-hub desktop app; the server still starts and uses `.env`.
+- `hub-requirements.json` (repo root) lists the Bitbucket fields batonworks checks in the hub block: `email`, `api_token`, `workspace`. A gap shows as **Config incomplete** in the batonworks desktop app; the server still starts and uses `.env`.
 - A missing or broken hub file, or one without a `bitbucket` block, logs a launcher warning (stderr and `Logs/mcp-server.log`) and `.env` is used. The child never writes the hub file.
-- `config_status` (offline) reports the source of the `hub-requirements.json` group `bitbucket`. Only mcp-hub calls it, after each connect; it is not in the allowlist, so agents never see it.
+- `config_status` (offline) reports the source of the `hub-requirements.json` group `bitbucket`. Only batonworks calls it, after each connect; it is not in the allowlist, so agents never see it.
 - `node bin/cli.js check` and `check_bitbucket_connection` report each group's source (`env`, `hub`, `local`, `unset`): never values, never the hub file path. `credentials` is the source of `BITBUCKET_API_TOKEN`.
 
 ## 3. Registration (`config/private/hub.json` in the hub)
@@ -90,7 +90,7 @@ Both entries start `enabled: false`. Enable them after the child's local `check`
 | Treats `isError` or text starting with `Error:` as failure | Every tool goes through `run()` in `src/mcp/tools.ts` |
 | Forwards tool schemas and annotations unchanged | zod `inputSchema` and annotations on every tool |
 | Prefixes tools with `pr__` | Child tool names have no prefix |
-| Prefixes each tool description with `[pr via mcp-pr-companion]`, serves its contract `../mcp-hub/docs/mcps/mcp-pr-companion.md` as a prompt, and does **not** forward this server's `INSTRUCTIONS` | Agents under the hub learn the workflow from the hub contract; `INSTRUCTIONS` reaches only direct connections. Keep tool descriptions self-contained and the contract in step with `INSTRUCTIONS`. |
+| Prefixes each tool description with `[pr via mcp-pr-companion]`, serves its contract `../batonworks/contracts/mcp-pr-companion.md` as a prompt, and does **not** forward this server's `INSTRUCTIONS` | Agents under the hub learn the workflow from the hub contract; `INSTRUCTIONS` reaches only direct connections. Keep tool descriptions self-contained and the contract in step with `INSTRUCTIONS`. |
 | Applies a per-call timeout | Any PR-specific read may check metadata and sync a changed/missing revision; only changed PRs download the full diff. `get_pr_context_pack` also fetches all comment pages and live statuses. `sync_my_open_prs` can process many PRs. A large open-PR batch can approach `timeoutSeconds`; call it per repository or raise the timeout if observed calls need it. |
 | Launches the child once per client session | `AUTO_SYNC_ON_START=true` (child `.env`, or `env` in the hub child config) syncs in the background at each launch |
 | Needs a read-only upstream health check for `scripts/smoke.py` (`docs/child-mcp-compatibility.md`) | `check_bitbucket_connection` returns `{"connected": true, "config_source": {"credentials", "workspace", "repository", "allowed_emails"}}` only when the token authenticates; each source is `env`, `hub`, `local` or `unset` |
@@ -99,7 +99,7 @@ Both entries start `enabled: false`. Enable them after the child's local `check`
 
 `get_pr_comments` reads the latest complete encrypted snapshot with bounded previews; `get_pr_comment` pages the full sanitized body. A report refreshes the snapshot even if commits are unchanged. Incomplete refresh keeps the previous complete snapshot and exposes its age and sanitized warning. Approval/build statuses are live-only, and the companion does not infer comment severity. PR-specific cache readers declare their possible local cache writes in MCP annotations.
 
-Renaming a tool, changing its parameters or moving the log path requires updating the hub's `hub.json` allowlist (the user does this), `docs/mcps/mcp-pr-companion.md` and `scripts/smoke.py` in the same change.
+Renaming a tool, changing its parameters or moving the log path requires updating the hub's `hub.json` allowlist (the user does this), `contracts/mcp-pr-companion.md` and `scripts/smoke.py` in the same change.
 
 ## 5. Sync from the hub
 
@@ -107,7 +107,7 @@ The terminal command `node bin/cli.js sync <open|draft|merged|declined|all>` syn
 
 ## 6. Troubleshooting
 
-| Symptom (hub `logs/mcp-hub.jsonl` / child `Logs/mcp-server.log`) | Fix |
+| Symptom (hub `logs/batonworks.jsonl` / child `Logs/mcp-server.log`) | Fix |
 |---|---|
 | Tool result `No Bitbucket credentials: set BITBUCKET_EMAIL and BITBUCKET_API_TOKEN …` (the server itself starts without credentials; `[LAUNCHER] … Warning: BITBUCKET_… not set`) | Fill the hub's `bitbucket` block or `.env` in this repo; the hub smoke reports this as a warning, not a failure |
 | `[LAUNCHER] … Warning: cannot read the Hub config (CENTRAL_CONFIG_PATH)` or `… has no "bitbucket" block` | Fix the hub file (path, JSON) or its `bitbucket` block; until then `.env` is used |

@@ -13,16 +13,16 @@ This records the conversation that produced Plan 1, so an agent picking up a ses
 
 ### From Antigravity
 
-- **Symptom:** the agent reported that only `rea` was available, so `mcp-hub` was not loaded in that session.
+- **Symptom:** the agent reported that only `rea` was available, so `batonworks` was not loaded in that session.
 - **Config is correct:** `~/.gemini/antigravity/mcp_config.json` and `~/.gemini/config/mcp_config.json` both start the hub with `scripts/start.ps1 -Bridge -ClientName Antigravity`.
-- **It worked earlier:** Antigravity's tool cache (`~/.gemini/antigravity/mcp/mcp-hub/`) held all 10 `pr__*` tools at 02:43 that day.
+- **It worked earlier:** Antigravity's tool cache (`~/.gemini/antigravity/mcp/batonworks/`) held all 10 `pr__*` tools at 02:43 that day.
 - **Bridge works now:** running the same bridge command by hand and sending MCP `initialize` + `tools/list` returned all 10 `pr__*` tools, with no stderr output.
 - **Conclusion:** the client-side session failed to load the server (it was not ready at session start, or was disabled or timed out). This was not a repository bug.
-- **Fix given to the user:** Antigravity → MCP Servers → Manage → enable `mcp-hub`, Refresh, then open a new conversation and include the PR URL.
+- **Fix given to the user:** Antigravity → MCP Servers → Manage → enable `batonworks`, Refresh, then open a new conversation and include the PR URL.
 
 ### Side finding outside this repository
 
-`mcp-hub/logs/children/` (the mcp-jira-sync log) records Atlassian media download URLs with the `token=` query parameter. That repository should redact them, and the existing logs should be cleaned.
+`batonworks/logs/children/` (the mcp-jira-sync log) records Atlassian media download URLs with the `token=` query parameter. That repository should redact them, and the existing logs should be cleaned.
 
 ## 2. Review (three parallel read-only reviews)
 

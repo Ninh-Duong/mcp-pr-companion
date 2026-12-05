@@ -3,7 +3,7 @@ import path from 'path';
 import { SecretScanner } from '../core/privacy/secret.scanner.js';
 
 /**
- * Secret-redacting logger. Writes to stderr AND appends to Logs/mcp-server.log, because mcp-hub
+ * Secret-redacting logger. Writes to stderr AND appends to Logs/mcp-server.log, because batonworks
  * discards a child's stderr. Never writes to stdout: stdout carries the MCP JSON-RPC stream.
  * Past MAX_LOG_BYTES the file moves to mcp-server.log.1 (one backup kept).
  */

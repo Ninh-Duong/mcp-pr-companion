@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
     subgraph Clients
-        A[AI client] -->|stdio| H[mcp-hub]
+        A[AI client] -->|stdio| H[batonworks]
         A2[AI client, direct] -->|stdio| L
         U[Developer] -->|terminal| L
     end
@@ -130,8 +130,8 @@ sequenceDiagram
 ## 6. Process model
 
 - `bin/cli.js` is the only supported entry. It keeps `node_modules` and `dist/` in sync with the lockfile and `src/` (via stamps), fills unset Bitbucket values from the hub's `bitbucket` block when `CENTRAL_CONFIG_PATH` is set (relative to the project root; a missing or broken file is a warning), (priority: process env > `.env` > hub block; empty = unset), records each value's source (`env`/`hub`/`local`/`unset`) in `PR_COMPANION_CONFIG_SOURCES` for `ConfigManager.sources()`, checks the required keys (the `server` entry needs none: it starts without credentials and only warns, so its tools report a missing credential instead of the launcher exiting), and spawns the entry with `cwd` = project root.
-- Under mcp-hub the child's stderr is discarded. The launcher and `Logger` therefore also append to `Logs/mcp-server.log`.
+- Under batonworks the child's stderr is discarded. The launcher and `Logger` therefore also append to `Logs/mcp-server.log`.
 - The first start on a fresh clone runs `npm ci` and `tsc`, which can take a minute. Run `node bin/cli.js prepare` once before connecting a client.
-- With `AUTO_SYNC_ON_START=true`, the server starts `PRContextService.autoSync()` in the background right after the stdio connection is up. It runs the same code as `sync_my_open_prs` over every `BITBUCKET_REPOSITORY` entry, never blocks tool calls (overlapping PR syncs share one fetch), and logs `auto_sync done total=… synced=… unchanged=… failed=…`. mcp-hub starts children per client session, so this runs once per session.
+- With `AUTO_SYNC_ON_START=true`, the server starts `PRContextService.autoSync()` in the background right after the stdio connection is up. It runs the same code as `sync_my_open_prs` over every `BITBUCKET_REPOSITORY` entry, never blocks tool calls (overlapping PR syncs share one fetch), and logs `auto_sync done total=… synced=… unchanged=… failed=…`. batonworks starts children per client session, so this runs once per session.
 - The CLI `sync <mode>` scans all pages for the requested states, filters to PRs authored by the configured account, and writes them into status-specific directories. A pagination interruption is reported as incomplete and produces a failing exit code. `open` excludes drafts; `all` combines `open`, `draft`, `merged`, and `declined`. The existing `generate-all` command and `sync_my_open_prs` tool retain their open-only behavior.
 - Batch sync (`sync_my_open_prs`, auto-sync) runs 3 PRs at a time (`p-limit`). Discovery returns each PR's commits, state and draft flag: a PR whose active revision matches them (and needs no migration) costs no per-PR request and gets `freshness_checked_at`; a PR that differs is synced directly. One failing PR is reported in its row without stopping the batch.
