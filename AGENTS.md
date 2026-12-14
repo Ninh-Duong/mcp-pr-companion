@@ -31,7 +31,7 @@ This repository is built almost entirely by AI agents. Any agent that edits it (
 
   | You changed | Also update |
   |---|---|
-  | A tool's name, parameters or behaviour | `INSTRUCTIONS` in `src/mcp/tools.ts`, §4 below, the README tool table, `docs/HUB_INTEGRATION.md` §3, and `../batonworks/contracts/mcp-pr-companion.md` (plus `../batonworks/scripts/smoke.py` if `check_bitbucket_connection` changes). Follow `../batonworks/docs/child-mcp-compatibility.md`. |
+  | A tool's name, parameters or behaviour | `INSTRUCTIONS` in `src/mcp/tools.ts`, §4 below, the README tool table, `docs/HUB_INTEGRATION.md` §3, and `../batonworks/contracts/mcp-pr-companion/` (`rules.md`, `skills.md`) (plus `../batonworks/scripts/smoke.py` if `check_bitbucket_connection` changes). Follow `../batonworks/docs/child-mcp-compatibility.md`. |
   | An env variable | `.env.example`, the README config table |
   | A dependency | `docs/DEPENDENCIES.md` |
   | The pipeline or the on-disk layout | `docs/ARCHITECTURE.md` |
@@ -90,7 +90,7 @@ PR tools that access a PR take `pr_url` (`https://bitbucket.org/{workspace}/{rep
 
 **Tool rule:** register with `server.registerTool(name, { title, description, inputSchema, annotations }, handler)` and wrap the body in `run(name, …)`. Set `readOnlyHint` (false only if the tool writes, even to the local cache) and `openWorldHint` (true if it calls Bitbucket). Errors are thrown as `Error` with an actionable message and become `isError` results prefixed `Error:`. The hub treats that prefix as a failure.
 
-**Instructions rule:** `INSTRUCTIONS` in `src/mcp/tools.ts` is sent on `initialize`. It is the only guidance an agent gets on a **direct** connection. batonworks does not forward it: under the hub, agents read the contract `../batonworks/contracts/mcp-pr-companion.md` and tool descriptions prefixed `[pr via mcp-pr-companion]` (see [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md) §4). Keep it under 1,500 characters (Claude Code truncates server instructions at 4,096) and update it whenever a tool changes.
+**Instructions rule:** `INSTRUCTIONS` in `src/mcp/tools.ts` is sent on `initialize`. It is the only guidance an agent gets on a **direct** connection. batonworks does not forward it: under the hub, agents read the contract `../batonworks/contracts/mcp-pr-companion/` (`rules.md`, `skills.md`) and tool descriptions prefixed `[pr via mcp-pr-companion]` (see [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md) §4). Keep it under 1,500 characters (Claude Code truncates server instructions at 4,096) and update it whenever a tool changes.
 
 ### Adding a tool (3 steps)
 
