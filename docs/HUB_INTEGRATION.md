@@ -1,6 +1,6 @@
 # Running under batonworks
 
-[batonworks](../../batonworks) launches this repository as a local stdio child and exposes an allowlisted set of its tools to AI clients. The hub-side contract is `../batonworks/contracts/mcp-pr-companion.md`. The shared rules every child must follow are in `../batonworks/docs/child-mcp-compatibility.md`, and the onboarding runbook is `../batonworks/docs/adding-a-child-mcp.md`.
+[batonworks](../../batonworks) launches this repository as a local stdio child and exposes an allowlisted set of its tools to AI clients. The hub-side contract is `../batonworks/contracts/mcp-pr-companion/` (`rules.md`, `skills.md`). The shared rules every child must follow are in `../batonworks/docs/child-mcp-compatibility.md`, and the onboarding runbook is `../batonworks/docs/adding-a-child-mcp.md`.
 
 ## 1. Requirements
 
@@ -90,7 +90,7 @@ Both entries start `enabled: false`. Enable them after the child's local `check`
 | Treats `isError` or text starting with `Error:` as failure | Every tool goes through `run()` in `src/mcp/tools.ts` |
 | Forwards tool schemas and annotations unchanged | zod `inputSchema` and annotations on every tool |
 | Prefixes tools with `pr__` | Child tool names have no prefix |
-| Prefixes each tool description with `[pr via mcp-pr-companion]`, serves its contract `../batonworks/contracts/mcp-pr-companion.md` as a prompt, and does **not** forward this server's `INSTRUCTIONS` | Agents under the hub learn the workflow from the hub contract; `INSTRUCTIONS` reaches only direct connections. Keep tool descriptions self-contained and the contract in step with `INSTRUCTIONS`. |
+| Prefixes each tool description with `[pr via mcp-pr-companion]`, serves its contract `../batonworks/contracts/mcp-pr-companion/` (`rules.md`, `skills.md`) as a prompt, and does **not** forward this server's `INSTRUCTIONS` | Agents under the hub learn the workflow from the hub contract; `INSTRUCTIONS` reaches only direct connections. Keep tool descriptions self-contained and the contract in step with `INSTRUCTIONS`. |
 | Applies a per-call timeout | Any PR-specific read may check metadata and sync a changed/missing revision; only changed PRs download the full diff. `get_pr_context_pack` also fetches all comment pages and live statuses. `sync_my_open_prs` can process many PRs. A large open-PR batch can approach `timeoutSeconds`; call it per repository or raise the timeout if observed calls need it. |
 | Launches the child once per client session | `AUTO_SYNC_ON_START=true` (child `.env`, or `env` in the hub child config) syncs in the background at each launch |
 | Needs a read-only upstream health check for `scripts/smoke.py` (`docs/child-mcp-compatibility.md`) | `check_bitbucket_connection` returns `{"connected": true, "config_source": {"credentials", "workspace", "repository", "allowed_emails"}}` only when the token authenticates; each source is `env`, `hub`, `local` or `unset` |
@@ -99,7 +99,7 @@ Both entries start `enabled: false`. Enable them after the child's local `check`
 
 `get_pr_comments` reads the latest complete encrypted snapshot with bounded previews; `get_pr_comment` pages the full sanitized body. A report refreshes the snapshot even if commits are unchanged. Incomplete refresh keeps the previous complete snapshot and exposes its age and sanitized warning. Approval/build statuses are live-only, and the companion does not infer comment severity. PR-specific cache readers declare their possible local cache writes in MCP annotations.
 
-Renaming a tool, changing its parameters or moving the log path requires updating the hub's `hub.json` allowlist (the user does this), `contracts/mcp-pr-companion.md` and `scripts/smoke.py` in the same change.
+Renaming a tool, changing its parameters or moving the log path requires updating the hub's `hub.json` allowlist (the user does this), `contracts/mcp-pr-companion/` (`rules.md`, `skills.md`) and `scripts/smoke.py` in the same change.
 
 ## 5. Sync from the hub
 

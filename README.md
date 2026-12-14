@@ -163,7 +163,7 @@ Run the CLI sync command locally to fetch historical groups, then use list_synce
 3. Put credentials in the Hub's bitbucket block (the Hub passes its file as CENTRAL_CONFIG_PATH) or in this repository's .env. Per value, process env wins over .env, which wins over the Hub block; empty values count as unset. A missing or broken Hub file logs a warning and .env is used. check and check_bitbucket_connection report where each value group came from (env, hub, local, or unset), never the values.
 4. The Hub exposes child tools with the pr__ prefix.
 
-See [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md) and the Hub contract at ../batonworks/contracts/mcp-pr-companion.md.
+See [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md) and the Hub contract at ../batonworks/contracts/mcp-pr-companion/.
 
 ## 4. Configuration
 
