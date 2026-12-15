@@ -650,15 +650,15 @@ assert.ok(unauth.isError && /HTTP 401/.test(unauth.text) && !unauth.text.include
 userStatus = 200;
 console.log('  ✓ check_bitbucket_connection reports success and auth failures');
 
-// 11b. config_status: source of the hub-requirements "bitbucket" group, offline, names only
+// 11b. baton_health config: source of the hub-requirements "bitbucket" group, offline, names only
 {
   const realFetch = globalThis.fetch;
-  globalThis.fetch = (() => { throw new Error('config_status must not call the network'); }) as typeof fetch;
+  globalThis.fetch = (() => { throw new Error('baton_health config must not call the network'); }) as typeof fetch;
   const status = async () => {
-    const result = await call('config_status', {});
+    const result = await call('baton_health', { check: 'config' });
     assert.ok(!result.isError, result.text);
-    assert.ok(!result.text.includes('test-token') && !result.text.includes('dev@example.com'), 'config_status carries names only');
-    return JSON.parse(result.text);
+    assert.ok(!result.text.includes('test-token') && !result.text.includes('dev@example.com'), 'baton_health carries names only');
+    return { groups: JSON.parse(result.text).groups };
   };
   try {
     assert.deepEqual(await status(), { groups: { bitbucket: 'unset' } }, 'workspace missing makes the group unset');
@@ -675,7 +675,7 @@ console.log('  ✓ check_bitbucket_connection reports success and auth failures'
     delete process.env.PR_COMPANION_CONFIG_SOURCES;
     delete process.env.BITBUCKET_WORKSPACE;
   }
-  console.log('  ✓ config_status reports the bitbucket group source without network calls');
+  console.log('  ✓ baton_health reports the bitbucket group source without network calls');
 }
 
 // 11c. batonworks child protocol: the manifest matches the tools; every tool returns the envelope; health; fetch
@@ -692,7 +692,7 @@ console.log('  ✓ check_bitbucket_connection reports success and auth failures'
     const readOnly = meaning.writes === undefined && meaning.freshness !== true;
     assert.equal(tools.get(name)!.annotations?.readOnlyHint, readOnly, `${name} annotation agrees with its meaning`);
   }
-  assert.deepEqual((await envelope('config_status')).body, { schema: 'batonworks.result/v1', status: 'ok' });
+  assert.deepEqual((await envelope('list_synced_prs')).body.schema, 'batonworks.result/v1');
   const fetched = await envelope('baton_fetch', { ref: 'r-1', cursor: 'c2' });
   assert.deepEqual([fetched.isError, fetched.body.error.kind], [true, 'not_found']);
 

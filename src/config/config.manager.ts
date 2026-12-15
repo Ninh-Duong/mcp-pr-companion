@@ -73,7 +73,7 @@ export class ConfigManager {
   }
 
   /**
-   * Source of each hub-requirements.json group, for the Hub's config_status call. Names only, never values.
+   * Source of each hub-requirements.json group, for batonworks' baton_health call. Names only, never values.
    * "bitbucket" (email, api_token, workspace) is unset when any of them is unset, else the token's source.
    */
   static requirementSources(): { bitbucket: ConfigSource } {
