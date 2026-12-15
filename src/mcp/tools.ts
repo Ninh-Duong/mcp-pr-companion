@@ -6,6 +6,7 @@ import { Logger } from '../utils/logger.js';
 import { SecretScanner } from '../core/privacy/secret.scanner.js';
 import { BitbucketCollector } from '../core/bitbucket/bitbucket.collector.js';
 import { ConfigManager } from '../config/config.manager.js';
+import { RESULT, ToolResult, errorKind, registerBatonTools } from './baton.js';
 
 const { version } = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf-8'));
 
@@ -28,16 +29,18 @@ const maxChars = z.number().int().min(500).max(100_000).default(16_000).describe
 const LOCAL_READ = { readOnlyHint: true, openWorldHint: true } as const;
 const LOCAL_FRESHNESS_WRITE = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true } as const;
 
-type ToolResult = { content: { type: 'text'; text: string }[]; isError?: boolean };
-
-/** Wraps every tool body: errors become isError results prefixed "Error:"; logs carry the tool name and error type only. */
+/**
+ * Wraps every tool body: errors become isError results prefixed "Error:"; logs carry the tool name and error type only.
+ * Every result also carries the batonworks envelope (`structuredContent`, see baton.ts); the text is unchanged.
+ */
 async function run(tool: string, body: () => Promise<string> | string): Promise<ToolResult> {
   try {
-    return { content: [{ type: 'text', text: await body() }] };
+    return { content: [{ type: 'text', text: await body() }], structuredContent: { schema: RESULT, status: 'ok' } };
   } catch (err) {
     Logger.warn(`tool_failed tool=${tool} type=${err instanceof Error ? err.name : typeof err}`);
     const message = SecretScanner.scanAndRedact(err instanceof Error ? err.message : String(err));
-    return { isError: true, content: [{ type: 'text', text: `Error: ${message}` }] };
+    const error = { kind: errorKind(message), message: `Error: ${message}`.slice(0, 2000) };
+    return { isError: true, content: [{ type: 'text', text: `Error: ${message}` }], structuredContent: { schema: RESULT, status: 'error', error } };
   }
 }
 
@@ -235,5 +238,6 @@ export function createServer(): McpServer {
     ({ pr_url }) => run('get_pr_sync_status', async () => json(await PRContextService.getSyncStatus(pr_url)))
   );
 
+  registerBatonTools(server);
   return server;
 }

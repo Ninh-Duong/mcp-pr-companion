@@ -16,6 +16,7 @@ delete process.env.ALLOWED_EMAILS;
 delete process.env.PR_COMPANION_CONFIG_SOURCES;
 
 const { createServer } = await import('../src/mcp/tools.ts');
+const { TOOLS: MEANINGS, manifest } = await import('../src/mcp/baton.ts');
 const { ConfigManager } = await import('../src/config/config.manager.ts');
 const { PRContextService } = await import('../src/mcp/context.service.ts');
 const { AccessGate } = await import('../src/core/auth/access-gate.ts');
@@ -675,6 +676,44 @@ console.log('  ✓ check_bitbucket_connection reports success and auth failures'
     delete process.env.BITBUCKET_WORKSPACE;
   }
   console.log('  ✓ config_status reports the bitbucket group source without network calls');
+}
+
+// 11c. batonworks child protocol: the manifest matches the tools; every tool returns the envelope; health; fetch
+{
+  const envelope = async (name: string, args: Record<string, unknown> = {}) => {
+    const res: any = await client.callTool({ name, arguments: args });
+    return { isError: Boolean(res.isError), body: res.structuredContent as Record<string, any> };
+  };
+  const tools = new Map((await client.listTools()).tools.map((tool) => [tool.name, tool]));
+  assert.deepEqual((await envelope('baton_describe')).body, manifest());
+  for (const [name, meaning] of Object.entries(MEANINGS)) {
+    assert.ok(tools.has(name), `${name} is described and registered`);
+    // a writer is never readOnlyHint; a freshness probe may sync the revision it checks (batonworks child protocol)
+    const readOnly = meaning.writes === undefined && meaning.freshness !== true;
+    assert.equal(tools.get(name)!.annotations?.readOnlyHint, readOnly, `${name} annotation agrees with its meaning`);
+  }
+  assert.deepEqual((await envelope('config_status')).body, { schema: 'batonworks.result/v1', status: 'ok' });
+  const fetched = await envelope('baton_fetch', { ref: 'r-1', cursor: 'c2' });
+  assert.deepEqual([fetched.isError, fetched.body.error.kind], [true, 'not_found']);
+
+  const unsetHealth = (await envelope('baton_health', { check: 'connection' })).body;
+  assert.deepEqual(unsetHealth, { schema: 'batonworks.health/v1', status: 'not_configured', groups: { bitbucket: 'unset' }, upstream: 'skipped' });
+  process.env.BITBUCKET_WORKSPACE = 'acme-ws';
+  process.env.PR_COMPANION_CONFIG_SOURCES = JSON.stringify({ BITBUCKET_EMAIL: 'hub', BITBUCKET_API_TOKEN: 'hub', BITBUCKET_WORKSPACE: 'hub' });
+  try {
+    assert.deepEqual((await envelope('baton_health', { check: 'config' })).body, { ...unsetHealth, status: 'ok', groups: { bitbucket: 'hub' } });
+    assert.equal((await envelope('baton_health', { check: 'connection' })).body.upstream, 'ok');
+    userStatus = 401;
+    const refused = await envelope('baton_health', { check: 'connection' });
+    assert.deepEqual([refused.body.status, refused.body.upstream], ['unreachable', 'no_access']);
+    const failed = await envelope('check_bitbucket_connection');
+    assert.deepEqual([failed.isError, failed.body.status, failed.body.error.kind], [true, 'error', 'no_access']);
+  } finally {
+    userStatus = 200;
+    delete process.env.PR_COMPANION_CONFIG_SOURCES;
+    delete process.env.BITBUCKET_WORKSPACE;
+  }
+  console.log('  ✓ batonworks: manifest, envelope, health and fetch');
 }
 
 // 12. ALLOWED_EMAILS is enforced on the MCP path
