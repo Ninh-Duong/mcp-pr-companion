@@ -51,7 +51,7 @@ The hub passes `CENTRAL_CONFIG_PATH` (for example `../batonworks/config/private/
 - Without `CENTRAL_CONFIG_PATH` (standalone), only `.env` applies, as before.
 - `hub-requirements.json` (repo root) lists the Bitbucket fields batonworks checks in the hub block: `email`, `api_token`, `workspace`. A gap shows as **Config incomplete** in the batonworks desktop app; the server still starts and uses `.env`.
 - A missing or broken hub file, or one without a `bitbucket` block, logs a launcher warning (stderr and `Logs/mcp-server.log`) and `.env` is used. The child never writes the hub file.
-- `baton_describe`, `baton_health` and `baton_fetch` follow the [batonworks child protocol](../../batonworks/docs/child-protocol.md): the Hub reads what each tool means from the manifest, and the settings source from `baton_health`. They are not in the allowlist, so agents never see them.
+- `baton_describe`, `baton_health` and `baton_fetch` follow the [batonworks child protocol](../../batonworks/docs/child-protocol.md): the Hub reads what each tool means from the manifest, and the settings source from `baton_health`. They are not in the allowlist, so agents never see them. The manifest declares protocol `1.1` and an `access` group per tool, which the user switches on or off in batonworks: `sync` for `sync_my_open_prs`, `read` for every other tool, including the readers that refresh their local cache.
 - `node bin/cli.js check` and `check_bitbucket_connection` report each group's source (`env`, `hub`, `local`, `unset`): never values, never the hub file path. `credentials` is the source of `BITBUCKET_API_TOKEN`.
 
 ## 3. Registration (`config/private/hub.json` in the hub)

@@ -686,8 +686,10 @@ console.log('  ✓ check_bitbucket_connection reports success and auth failures'
   };
   const tools = new Map((await client.listTools()).tools.map((tool) => [tool.name, tool]));
   assert.deepEqual((await envelope('baton_describe')).body, manifest());
+  assert.equal(manifest().protocol, '1.1');
   for (const [name, meaning] of Object.entries(MEANINGS)) {
     assert.ok(tools.has(name), `${name} is described and registered`);
+    assert.equal(meaning.access, name === 'sync_my_open_prs' ? 'sync' : 'read', `${name} declares its access group`);
     // a writer is never readOnlyHint; a freshness probe may sync the revision it checks (batonworks child protocol)
     const readOnly = meaning.writes === undefined && meaning.freshness !== true;
     assert.equal(tools.get(name)!.annotations?.readOnlyHint, readOnly, `${name} annotation agrees with its meaning`);
