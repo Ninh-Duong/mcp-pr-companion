@@ -2,7 +2,7 @@
  * The Batonworks Child Protocol v1 (batonworks docs/child-protocol.md): the result envelope and the three tools only
  * the Hub calls. `baton_describe` returns the manifest (what each tool means), `baton_health` the settings and
  * connection report, `baton_fetch` the next page of a cut result. These tools return no PR data; when a tool is added,
- * renamed or changes kind, update TOOLS in the same change (batonworks checks it with scripts/check_child.py).
+ * renamed or changes kind or access, update TOOLS in the same change (batonworks checks it with scripts/check_child.py).
  */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
@@ -11,10 +11,11 @@ import { ConfigManager } from '../config/config.manager.js';
 
 export const RESULT = 'batonworks.result/v1';
 
-/** What each domain tool means to the Hub: kind, capability, entities, scope, evidence, freshness and writes. */
+/** What each domain tool means to the Hub: kind, access, capability, entities, scope, evidence, freshness and writes. */
 export const TOOLS: Record<string, Record<string, unknown>> = {
   "get_pr_context_pack": {
     "kind": "read",
+    "access": "read",
     "capability": "pr.context",
     "writes": "local_cache",
     "evidence": [
@@ -31,6 +32,7 @@ export const TOOLS: Record<string, Record<string, unknown>> = {
   },
   "search_pr_files": {
     "kind": "search",
+    "access": "read",
     "capability": "pr.search_files",
     "writes": "local_cache",
     "evidence": [
@@ -47,6 +49,7 @@ export const TOOLS: Record<string, Record<string, unknown>> = {
   },
   "get_pr_file_context": {
     "kind": "read",
+    "access": "read",
     "capability": "pr.file_context",
     "writes": "local_cache",
     "evidence": [
@@ -64,6 +67,7 @@ export const TOOLS: Record<string, Record<string, unknown>> = {
   },
   "get_pr_file_changes": {
     "kind": "read",
+    "access": "read",
     "capability": "pr.file_changes",
     "writes": "local_cache",
     "evidence": [
@@ -81,6 +85,7 @@ export const TOOLS: Record<string, Record<string, unknown>> = {
   },
   "get_pr_sync_status": {
     "kind": "read",
+    "access": "read",
     "capability": "pr.sync_status",
     "freshness": true,
     "entities": {
@@ -94,14 +99,17 @@ export const TOOLS: Record<string, Record<string, unknown>> = {
   },
   "list_synced_prs": {
     "kind": "list",
+    "access": "read",
     "capability": "pr.list_synced"
   },
   "check_bitbucket_connection": {
     "kind": "check",
+    "access": "read",
     "capability": "pr.check"
   },
   "get_pr_comments": {
     "kind": "read",
+    "access": "read",
     "capability": "pr.comments",
     "writes": "local_cache",
     "evidence": [
@@ -118,6 +126,7 @@ export const TOOLS: Record<string, Record<string, unknown>> = {
   },
   "get_pr_comment": {
     "kind": "read",
+    "access": "read",
     "capability": "pr.comment",
     "writes": "local_cache",
     "evidence": [
@@ -134,10 +143,12 @@ export const TOOLS: Record<string, Record<string, unknown>> = {
   },
   "list_my_open_prs": {
     "kind": "list",
+    "access": "read",
     "capability": "pr.list_open"
   },
   "sync_my_open_prs": {
     "kind": "cache_sync",
+    "access": "sync",
     "capability": "pr.sync_open",
     "writes": "local_files"
   }
@@ -160,7 +171,7 @@ export const structured = (data: Record<string, unknown>, isError = false): Tool
   ({ content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data, isError });
 
 export function manifest(): Record<string, unknown> {
-  return { schema: 'batonworks.describe/v1', protocol: '1.0', domain: 'pull_requests', tools: TOOLS };
+  return { schema: 'batonworks.describe/v1', protocol: '1.1', domain: 'pull_requests', tools: TOOLS };
 }
 
 export async function health(check: 'config' | 'connection'): Promise<Record<string, unknown>> {
